@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local monitoring state (never commit databases)
+.backupwatch/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Generated demo fixtures
+backupwatch-demo/
+demo-backups/
+.backupwatch-demo/
+
+# Local configuration containing real endpoints or job names
+*.local.yaml
+.env
+.env.*

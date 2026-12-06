@@ -1,0 +1,57 @@
+# backupwatch example configuration.
+#
+# Relative local paths, history paths, known_hosts and key_file paths are
+# resolved relative to this file's directory. Remote SFTP paths are as seen by
+# the SFTP server. Values below are examples, not working endpoints.
+
+version: 1
+
+history:
+  enabled: false
+  path: .backupwatch/history.db
+
+alerts:
+  webhook:
+    enabled: false
+    url_env: BACKUPWATCH_WEBHOOK_URL
+    timeout_seconds: 10
+
+jobs:
+  - name: nightly-local
+    backend: local
+    path: ./examples/backups/nightly
+    filename_glob: "nightly-*.tar.gz"
+    max_age_hours: 26
+    min_bytes: 10485760
+    baseline_bytes: 5242880
+    # Optional; local ZIP archives only. Reads the archive, never changes it.
+    integrity:
+      enabled: false
+      type: zip
+      max_members: 10000
+      max_uncompressed_bytes: 536870912
+      max_archive_bytes: 268435456
+
+  - name: postgres-s3
+    backend: s3
+    bucket: example-backups
+    prefix: backups/postgres/
+    region: eu-west-1
+    # endpoint_url: https://s3.example.internal   # optional S3-compatible endpoint
+    filename_glob: "postgres-*.dump.gz"
+    max_age_hours: 24
+    min_bytes: 1073741824
+
+  - name: files-sftp
+    backend: sftp
+    host: backup.example.internal
+    port: 22
+    username: backupwatch
+    path: /srv/backups/files
+    filename_glob: "files-*.tar.zst"
+    max_age_hours: 48
+    min_bytes: 1048576
+    known_hosts: ~/.ssh/known_hosts
+    allow_agent: true
+    # key_file: ~/.ssh/backupwatch_ed25519
+    timeout_seconds: 15
